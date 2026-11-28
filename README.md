@@ -14,6 +14,7 @@ These skills work with [Claude Code](https://docs.anthropic.com/en/docs/claude-c
 | [python-typing](skills/python-typing/) | Static typing with mypy, pyright, basedpyright and ty: fixing checker errors, making checkers agree, typing dynamic code, suppressions, configuration and typed libraries. |
 | [refactoring-python](skills/refactoring-python/) | Safe, incremental refactoring and modernization of Python code: characterization tests first, one named transformation per commit, ports only where a dependency is external, idiomatic Python as the definition of done. |
 | [orchestrating-large-changes](skills/orchestrating-large-changes/) | One orchestrating agent delivers a large plan through parallel subagents: risk settled with the user once, after the plan, then an unattended run with rulings, integration, live acceptance in a sandbox and a report. |
+| [designing-mcp-servers](skills/designing-mcp-servers/) | Design, review and operate MCP servers: whether to build one, tools from tasks, descriptions, bounded outputs, auth without token passthrough, lethal-trifecta review, evals and observability, with an evidence map from research and industry. |
 
 ## Installation
 
@@ -31,6 +32,7 @@ npx skills add fgmacedo/agent-skills --skill porting-py2-to-py3
 npx skills add fgmacedo/agent-skills --skill removing-dead-code
 npx skills add fgmacedo/agent-skills --skill refactoring-python
 npx skills add fgmacedo/agent-skills --skill orchestrating-large-changes
+npx skills add fgmacedo/agent-skills --skill designing-mcp-servers
 ```
 
 ### List available skills
@@ -130,6 +132,23 @@ When the result is pull requests in several repositories and Orca is present, th
 Composes with the `superpowers` skills (writing-plans, subagent-driven-development, requesting-code-review, using-git-worktrees, finishing-a-development-branch) and works in a reduced form without them.
 
 **Trigger phrases:** "run this while I'm away", "until Monday", "orchestrate", "delegate to subagents", "agent teams", "parallel lanes", "handoff", "integration branch", "live acceptance"
+
+### designing-mcp-servers
+
+Design, review and operate MCP (Model Context Protocol) servers as interfaces for models, and govern many of them behind a company gateway. Guides the agent through eight decisions:
+
+0. **Whether to build an MCP server at all**: CLI plus skill, plain function tools, code mode or discrete tools
+1. **Tools from tasks, not endpoints**: an eval task set first, one risk tier per tool, a measured tool-definition budget
+2. **Names, descriptions and schemas**: when to use and when not, return shape, limits, strict schemas, `outputSchema`
+3. **Outputs and errors**: pagination, projection, `response_format`, announced truncation, `isError` with a fix
+4. **Transport, state and primitives**: stdio vs Streamable HTTP, stateless handles, elicitation and tasks, deprecated primitives
+5. **Authorization**: OAuth 2.1 resource server, audience checks, no token passthrough, tenancy
+6. **Security review**: a per-tool lethal-trifecta table, untrusted content marking, annotations enforced server-side, OWASP MCP Top 10
+7. **Evals, tests and operation**: eval-gated description changes, `tools/list` snapshots, OpenTelemetry MCP conventions, versioning
+
+`references/evidence.md` grades each practice by the research and vendor sources behind it, `references/host-compatibility.md` records what Claude, ChatGPT, Codex, Gemini, Copilot Studio and Grok actually honour, `references/platform-governance.md` covers registries and gateways, and `references/spec-baseline.md` pins the spec revision (2026-07-28).
+
+**Trigger phrases:** "MCP server", "expose our API to Claude", "too many tools", "tool descriptions", "remote MCP", "MCP OAuth", "tool poisoning", "lethal trifecta"
 
 ## Who This Is For
 
