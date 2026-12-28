@@ -15,6 +15,7 @@ These skills work with [Claude Code](https://docs.anthropic.com/en/docs/claude-c
 | [refactoring-python](skills/refactoring-python/) | Safe, incremental refactoring and modernization of Python code: characterization tests first, one named transformation per commit, ports only where a dependency is external, idiomatic Python as the definition of done. |
 | [orchestrating-large-changes](skills/orchestrating-large-changes/) | One orchestrating agent delivers a large plan through parallel subagents: risk settled with the user once, after the plan, then an unattended run with rulings, integration, live acceptance in a sandbox and a report. |
 | [designing-mcp-servers](skills/designing-mcp-servers/) | Design, review and operate MCP servers: whether to build one, tools from tasks, descriptions, bounded outputs, auth without token passthrough, lethal-trifecta review, evals and observability, with an evidence map from research and industry. |
+| [reviewing-code](skills/reviewing-code/) | Write clean code and review diffs or PRs against a base branch using falsifiable correctness, structure, simplicity, and performance invariants, surface-triggered lenses, and parallel review lanes. |
 
 ## Installation
 
@@ -33,6 +34,7 @@ npx skills add fgmacedo/agent-skills --skill removing-dead-code
 npx skills add fgmacedo/agent-skills --skill refactoring-python
 npx skills add fgmacedo/agent-skills --skill orchestrating-large-changes
 npx skills add fgmacedo/agent-skills --skill designing-mcp-servers
+npx skills add fgmacedo/agent-skills --skill reviewing-code
 ```
 
 ### List available skills
@@ -149,6 +151,21 @@ Design, review and operate MCP (Model Context Protocol) servers as interfaces fo
 `references/evidence.md` grades each practice by the research and vendor sources behind it, `references/host-compatibility.md` records what Claude, ChatGPT, Codex, Gemini, Copilot Studio and Grok actually honour, `references/platform-governance.md` covers registries and gateways, and `references/spec-baseline.md` pins the spec revision (2026-07-28).
 
 **Trigger phrases:** "MCP server", "expose our API to Claude", "too many tools", "tool descriptions", "remote MCP", "MCP OAuth", "tool poisoning", "lethal trifecta"
+
+### reviewing-code
+
+Why this exists: telling an agent to "follow SOLID, GRASP, and DRY, and keep it simple" fails in two predictable ways. When simplicity wins, the model optimizes for the smallest local diff (hanging phase-specific metadata on a domain object that already travels past, or adding a boolean flag to merge two look-alike functions). When abstraction wins, it wraps a single pure class in an interface and a factory. Checking a long rubric in one blended pass also causes tunnel vision, where early checks consume the attention budget and later checks get rubber-stamped.
+
+`reviewing-code` compiles abstract principles into a table of falsifiable invariants paired with anti-overengineering guardrails, surface-triggered lenses, and a hunt-vs-judge workflow:
+
+1. **Authoring pre-flight & self-review**: check `<base-ref>` neighbors, state placement, real I/O seams, and setup-vs-per-item work while writing code, then audit `git diff <base-ref>...HEAD` before committing
+2. **Inventory & surface router (Lead)**: extract concrete symbols matching each invariant's target and activate surface lenses (trust boundaries, persistence/rollout, or sibling skills) only when the diff touches them
+3. **Parallel read-only lanes**: fan out one subagent per active lane from the invariants and surface tables with `NO_FINDINGS` explicitly permitted
+4. **Adversarial consolidation (Lead)**: refute candidates against `<base-ref>` and each rule's guardrail, deduplicate by root cause, arbitrate lens conflicts, and emit only evidence-backed findings
+
+`references/rubric.md` holds compact diagnostic predicates and Wrong-vs-Right contrasts in Python, Go, and TypeScript.
+
+**Trigger phrases:** "review this PR", "code review", "review my changes", "self-review", "check against main", "is there a simpler way", "transport bag", "SOLID", "GRASP", "DRY"
 
 ## Who This Is For
 
